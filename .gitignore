@@ -1,0 +1,19 @@
+# Environment / secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Runtime data (local task store + logs) — not source, don't version
+data/
+logs/
+
+# OS
+.DS_Store
+
+# Leftover scaffold dir from initial uv init (src-layout) -- unused,
+# safe to delete; couldn't be removed automatically from this session.
+_to_delete_src/

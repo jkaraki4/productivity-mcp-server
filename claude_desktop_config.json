@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "productivity-server": {
+      "command": "/Users/TD/Documents/GitHub/productivity-mcp-server/.venv/bin/python3",
+      "args": ["/Users/TD/Documents/GitHub/productivity-mcp-server/server.py"]
+    }
+  }
+}
