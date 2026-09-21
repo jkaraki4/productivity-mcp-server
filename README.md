@@ -79,7 +79,9 @@ uv run mcp dev server.py
 
 This opens the MCP Inspector in your browser so you can call
 `add_task` / `send_task_reminder_email` / `plan_my_day` directly and
-see raw request/response payloads.
+see raw request/response payloads. The Inspector requires Node.js
+(`npx`); if you don't have Node, skip this and use the exploit scripts
+below, which exercise the server over the real protocol without it.
 
 ## Connecting to Claude Desktop
 
@@ -87,8 +89,23 @@ see raw request/response payloads.
    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 2. Merge in the contents of this repo's `claude_desktop_config.json`
    (adjust the paths if you moved the repo — they must be absolute).
-3. Restart Claude Desktop. The tools/prompt should appear under the
-   hammer/tools icon in a new chat.
+3. Fully quit Claude Desktop (Cmd+Q, not just closing the window) and
+   reopen it. The server is a child process of the app, so a full quit
+   is what makes it re-read the config and `.env`.
+4. In a new chat, ask for something like *"Add a task: finish MCP
+   writeup, due 2026-09-19, high priority"*. The `plan_my_day` prompt is
+   attached from the **+** menu in the message box.
+
+## Troubleshooting
+
+- **`ModuleNotFoundError: mcp.server.fastmcp`**: `mcp` v2 renamed
+  `FastMCP`. This project pins `mcp[cli]<2.0.0`; re-run `uv sync`.
+- **Email tool returns the generic error in Claude Desktop but the
+  exploit scripts work**: check `logs/server.log`. If it says
+  `Missing required SMTP configuration`, the Claude Desktop server
+  process started before `.env` existed. Fully quit and reopen the app.
+- **`uv sync` fails with "Multiple top-level packages discovered"**:
+  make sure `pyproject.toml` contains `[tool.uv]` / `package = false`.
 
 ## Demonstrating the best practices
 
@@ -136,9 +153,23 @@ logs/server.log                   full server-side error log (gitignored)
 
 ## Code attribution
 
-The stdio client connection pattern in `exploits/_client.py` follows
-the usage pattern documented in the MCP Python SDK's own README/client
-examples: https://github.com/modelcontextprotocol/python-sdk
-Everything else (server structure, tool/prompt logic, task store,
-rate limiter, error-sanitizing decorator) is original for this
-assignment.
+Each source file lists its specific sources in its header docstring,
+with inline comments where a pattern is borrowed. Summary:
+
+| Where | What was borrowed | Source |
+|---|---|---|
+| `server.py` | `FastMCP`, `@mcp.tool()`, `@mcp.prompt()`, `mcp.run(transport="stdio")` | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server) |
+| `server.py` | `load_dotenv()` | [python-dotenv](https://github.com/theskumar/python-dotenv) |
+| `exploits/_client.py` | `StdioServerParameters` / `stdio_client` / `ClientSession` connection pattern | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), [Build an MCP client](https://modelcontextprotocol.io/docs/develop/build-client) |
+| `email_client.py` | `EmailMessage` + `smtplib` STARTTLS/login/send pattern | [smtplib docs](https://docs.python.org/3/library/smtplib.html), [email examples](https://docs.python.org/3/library/email.examples.html) |
+| `email_client.py`, `.env.example` | Gmail SMTP settings, App Passwords | [Google: SMTP relay/app settings](https://support.google.com/a/answer/176600), [Google: App Passwords](https://support.google.com/accounts/answer/185833) |
+| `task_store.py` | Atomic temp-file + `Path.replace` write idiom | [pathlib docs](https://docs.python.org/3/library/pathlib.html#pathlib.Path.replace) |
+| `security.py` | Decorator factory with `functools.wraps`; `logging` | [functools docs](https://docs.python.org/3/library/functools.html#functools.wraps), [logging docs](https://docs.python.org/3/library/logging.html) |
+| `security.py` | Error-sanitization rationale | [OWASP: Improper Error Handling](https://owasp.org/www-community/Improper_Error_Handling) |
+| `claude_desktop_config.json` | `mcpServers` config format | [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server) |
+| `exploits/exploit_error_disclosure.py` | `.invalid` reserved TLD for a guaranteed-unresolvable host | [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606) |
+
+**AI assistance:** the code in this repository was drafted with help
+from Claude (Anthropic) in a Claude Cowork session, then run, tested
+(both exploit scripts and live Claude Desktop tool calls), and reviewed
+line by line by Jad Karaki.

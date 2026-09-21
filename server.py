@@ -23,8 +23,16 @@ Best practices implemented (see security.py):
 Transport: stdio (the standard local-process transport MCP hosts like
 Claude Desktop use -- see claude_desktop_config.json).
 
-Reference: built against the official MCP Python SDK's FastMCP API.
-https://github.com/modelcontextprotocol/python-sdk
+Sources:
+  - FastMCP usage (FastMCP(...), @mcp.tool(), @mcp.prompt(), mcp.run(
+    transport="stdio")) follows the official MCP Python SDK README and
+    the "Build an MCP server" tutorial:
+      https://github.com/modelcontextprotocol/python-sdk
+      https://modelcontextprotocol.io/docs/develop/build-server
+  - load_dotenv() usage from the python-dotenv README:
+      https://github.com/theskumar/python-dotenv
+AI assistance: this file was drafted with help from Claude (Anthropic)
+in a Claude Cowork session, then reviewed, run, and tested by Jad Karaki.
 """
 from __future__ import annotations
 
@@ -51,6 +59,7 @@ email_rate_limiter = RateLimiter(
     max_calls=MAX_EMAILS_PER_WINDOW, window_seconds=EMAIL_WINDOW_SECONDS
 )
 
+# Pattern from the MCP Python SDK README (FastMCP quickstart).
 mcp = FastMCP("productivity-server")
 
 
@@ -133,4 +142,5 @@ def plan_my_day(focus: str = "") -> str:
 # --- entrypoint --------------------------------------------------------
 
 if __name__ == "__main__":
+    # stdio entrypoint, as in the SDK's "Build an MCP server" tutorial.
     mcp.run(transport="stdio")

@@ -11,9 +11,22 @@ The two best practices for this assignment:
    raises, logs the full exception (with traceback) to a local log file
    for the developer, and returns a short, generic, non-identifying
    message to the MCP client. This is the exploit target in
-   exploits/exploit_error_disclosure.py: the raw exception from
-   email_client.py contains the SMTP host/user; the sanitized response
+   exploits/exploit_error_disclosure.py: a naive handler that echoes
+   error details would leak the SMTP host/user; the sanitized response
    returned over MCP never does.
+
+Sources:
+  - Sliding-window rate limiting is a well-known algorithm (implemented
+    here from scratch, not copied); background:
+      https://en.wikipedia.org/wiki/Rate_limiting
+  - Decorator factory + functools.wraps, per the Python docs:
+      https://docs.python.org/3/library/functools.html#functools.wraps
+  - logging.FileHandler / logger.exception, per the Python docs:
+      https://docs.python.org/3/library/logging.html
+  - Motivation for sanitizing errors: OWASP Improper Error Handling:
+      https://owasp.org/www-community/Improper_Error_Handling
+AI assistance: this file was drafted with help from Claude (Anthropic)
+in a Claude Cowork session, then reviewed, run, and tested by Jad Karaki.
 """
 from __future__ import annotations
 
@@ -42,7 +55,7 @@ class RateLimitExceeded(Exception):
 
 
 class RateLimiter:
-    """Fixed-window rate limiter, keyed by an arbitrary string (usually
+    """Sliding-window rate limiter, keyed by an arbitrary string (usually
     the tool name). Not distributed / not persisted across restarts --
     sufficient for a single local MCP server process."""
 

@@ -7,6 +7,15 @@ this is a class assignment, not a production task manager, and a flat file
 keeps the storage layer trivial to audit and explain in the demo/quiz.
 
 No external service, no auth needed for this module.
+
+Sources:
+  - Atomic write (write temp file, then Path.replace) is a standard
+    Python idiom; Path.replace semantics per the Python docs:
+      https://docs.python.org/3/library/pathlib.html#pathlib.Path.replace
+  - date.fromisoformat for validation, per the Python datetime docs:
+      https://docs.python.org/3/library/datetime.html#datetime.date.fromisoformat
+AI assistance: this file was drafted with help from Claude (Anthropic)
+in a Claude Cowork session, then reviewed, run, and tested by Jad Karaki.
 """
 from __future__ import annotations
 
